@@ -60,6 +60,7 @@ export default function App() {
   const [clientName, setClientName] = useState('');
   const [clientCity, setClientCity] = useState('Arequipa');
   const [clientNote, setClientNote] = useState('');
+  const [isChatOpen, setIsChatOpen] = useState(false);
 
   // Mobile Touch Swipe Gesture State & Handlers
   const [touchStart, setTouchStart] = useState<number | null>(null);
@@ -394,6 +395,40 @@ export default function App() {
             </a>
           </div>
         </nav>
+
+        {/* Mobile sub-navigation bar to toggle active tabs directly on cellphones */}
+        <div className="flex md:hidden items-center justify-around border-t border-white/5 py-3 px-4 bg-[#050505]/95 backdrop-blur-md w-full overflow-x-auto scrollbar-none gap-2">
+          <button
+            onClick={() => { setActiveTab('catalog'); handleResetAdvisor(); }}
+            className={`font-mono text-[10px] uppercase tracking-wider transition-colors pb-0.5 border-b-2 cursor-pointer ${
+              activeTab === 'catalog' 
+                ? 'text-[#00dbe9] border-[#00dbe9] font-bold' 
+                : 'text-gray-400 border-transparent hover:text-white'
+            }`}
+          >
+            Catálogo
+          </button>
+          <button
+            onClick={() => { setActiveTab('advisor'); }}
+            className={`font-mono text-[10px] uppercase tracking-wider transition-colors pb-0.5 border-b-2 cursor-pointer ${
+              activeTab === 'advisor' 
+                ? 'text-[#00dbe9] border-[#00dbe9] font-bold' 
+                : 'text-gray-400 border-transparent hover:text-white'
+            }`}
+          >
+            Asesor IA
+          </button>
+          <button
+            onClick={() => { setActiveTab('compare'); }}
+            className={`font-mono text-[10px] uppercase tracking-wider transition-colors pb-0.5 border-b-2 cursor-pointer relative ${
+              activeTab === 'compare' 
+                ? 'text-[#00dbe9] border-[#00dbe9] font-bold' 
+                : 'text-gray-400 border-transparent hover:text-white'
+            }`}
+          >
+            Comparar ({selectedCompareIds.length})
+          </button>
+        </div>
       </header>
 
       {/* Main Container */}
@@ -2033,6 +2068,348 @@ export default function App() {
 
         </div>
       </footer>
+
+      {/* ----------------- INTERACTIVE FLOATING ADVISOR WIDGET & FAB ----------------- */}
+      {/* Floating Advisor FAB Bubble */}
+      <div className="fixed bottom-6 right-6 md:bottom-8 md:right-8 z-[9999] select-none">
+        <button
+          id="advisor-floating-bubble"
+          onClick={() => setIsChatOpen(!isChatOpen)}
+          className="relative w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-gradient-to-tr from-blue-600 to-indigo-600 border border-white/10 text-white shadow-2xl flex items-center justify-center cursor-pointer transition active:scale-95 duration-300 hover:shadow-blue-500/30 group p-0"
+          aria-label="Asistente Virtual"
+        >
+          {/* Inner pulsating glow aura */}
+          <div className="absolute inset-0 rounded-full bg-blue-500/25 animate-ping opacity-75 group-hover:opacity-100 transition-opacity" />
+          <span className="absolute -top-1 -right-1 bg-red-500 text-white font-mono text-[9px] font-bold px-1.5 py-0.5 rounded-full z-10 animate-pulse">
+            IA
+          </span>
+          {/* Glowing Sparkles icon */}
+          <div className="relative z-10 flex items-center justify-center">
+            <Sparkles className="w-6 h-6 sm:w-7 sm:h-7 text-white animate-pulse" />
+          </div>
+        </button>
+      </div>
+
+      {/* Floating Chat Dialogue Panel & Backdrop */}
+      <AnimatePresence>
+        {isChatOpen && (
+          <>
+            {/* Backdrop transparent cover to dismiss chat on mobile */}
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              onClick={() => setIsChatOpen(false)}
+              className="fixed inset-0 bg-black/65 z-[9990] backdrop-blur-sm md:hidden"
+            />
+            
+            {/* Elegant premium floating assistant container */}
+            <motion.div
+              initial={{ opacity: 0, y: 50, scale: 0.9 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: 50, scale: 0.9 }}
+              transition={{ type: "spring", damping: 25, stiffness: 350 }}
+              className="fixed bottom-24 right-4 left-4 md:left-auto md:right-8 w-auto md:w-[420px] max-w-full h-[calc(100vh-140px)] md:h-[620px] bg-[#0c0c0e]/95 border border-white/10 rounded-3xl shadow-2xl shadow-blue-500/10 z-[9995] flex flex-col overflow-hidden backdrop-blur-md"
+            >
+              {/* Chat window Header */}
+              <div className="p-4 sm:p-5 bg-gradient-to-r from-blue-950/40 via-indigo-950/30 to-[#020203]/40 border-b border-white/5 flex items-center justify-between shrink-0">
+                <div className="flex items-center gap-3">
+                  <div className="relative w-10 h-10 bg-blue-600/10 border border-blue-500/30 rounded-full flex items-center justify-center text-blue-400 shrink-0">
+                    <Sparkles className="w-5 h-5 text-blue-400" />
+                    <span className="absolute bottom-0 right-0 w-2.5 h-2.5 bg-green-500 rounded-full border border-[#0c0c0e] animate-pulse" />
+                  </div>
+                  <div>
+                    <h3 className="font-display font-bold text-sm text-white leading-none">Asesor de Seguridad Virtual</h3>
+                    <span className="font-mono text-[9px] text-blue-400 uppercase tracking-widest block mt-1">Sistemas EZVIZ Inteligentes</span>
+                  </div>
+                </div>
+                <button
+                  onClick={() => setIsChatOpen(false)}
+                  className="p-1.5 rounded-full bg-white/5 hover:bg-white/10 text-gray-400 hover:text-white transition cursor-pointer"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+
+              {/* Scrollable Chat Message Stream */}
+              <div className="flex-1 overflow-y-auto p-4 sm:p-5 space-y-5 scrollbar-thin">
+                {/* Assistant greeting bubble */}
+                <div className="flex items-start gap-2.5 max-w-[90%]">
+                  <div className="w-7 h-7 rounded-full bg-zinc-900 border border-white/10 text-blue-400 flex items-center justify-center shrink-0">
+                    <Sparkles className="w-3.5 h-3.5" />
+                  </div>
+                  <div className="bg-white/[0.04] border border-white/5 rounded-2xl rounded-tl-none p-3.5 text-xs text-gray-200 leading-relaxed font-light">
+                    ¡Hola! Soy tu <strong>Asesor Técnico de TecnoWorld</strong>. 
+                    <br /><br />
+                    Te guiaré paso a paso entre las 24 cámaras de nuestro catálogo para sugerirte los 3 modelos que mejor se adapten a tu caso.
+                  </div>
+                </div>
+
+                {/* Progress Indicators */}
+                <div className="space-y-3 pt-2">
+                  <div className="flex items-center justify-between text-[9px] font-mono text-gray-500 font-bold">
+                    <span>CUESTIONARIO ASESOR</span>
+                    <span>Progreso {advisorStep} de 4</span>
+                  </div>
+                  <div className="w-full h-1 bg-zinc-900 rounded-full overflow-hidden">
+                    <div className="h-full bg-blue-500 transition-all duration-300" style={{ width: `${(advisorStep / 4) * 100}%` }} />
+                  </div>
+                </div>
+
+                {/* Interactive Question Card */}
+                {!advisorSubmitted ? (
+                  <div className="bg-zinc-950/40 border border-white/5 rounded-2xl p-4 sm:p-5 space-y-4">
+                    {/* STEP 1: Area */}
+                    {advisorStep === 1 && (
+                      <div className="space-y-3">
+                        <h4 className="text-white text-xs font-bold leading-relaxed">
+                          ¿Qué área del inmueble deseas vigilar principalmente?
+                        </h4>
+                        <div className="flex flex-col gap-2">
+                          {[
+                            { key: 'interior', title: '🏠 Interiores', desc: 'Habitaciones, oficinas, pasadizos internos.' },
+                            { key: 'exterior', title: '🌲 Exteriores', desc: 'Fachadas, cocheras, patios expuestos al clima.' },
+                            { key: 'both', title: '🔄 Ambos Entornos', desc: 'Sistemas múltiples o híbridos mixtos.' }
+                          ].map((opt) => (
+                            <button
+                              key={opt.key}
+                              onClick={() => {
+                                setAdvisorAnswers(prev => ({ ...prev, area: opt.key as any }));
+                                setAdvisorStep(2);
+                              }}
+                              className={`w-full p-3 rounded-xl border text-left transition text-xs cursor-pointer ${
+                                advisorAnswers.area === opt.key
+                                  ? 'bg-blue-600/10 border-blue-500 text-white font-medium shadow-lg'
+                                  : 'bg-white/[0.01] border-white/5 hover:border-white/10 text-gray-300'
+                              }`}
+                            >
+                              <div className="font-bold">{opt.title}</div>
+                              <div className="text-[10px] text-gray-500 font-light mt-0.5">{opt.desc}</div>
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+
+                    {/* STEP 2: Power Option */}
+                    {advisorStep === 2 && (
+                      <div className="space-y-3">
+                        <h4 className="text-white text-xs font-bold leading-relaxed">
+                          ¿Tienes tomacorrientes de corriente eléctrica o cableado cerca?
+                        </h4>
+                        <div className="flex flex-col gap-2">
+                          {[
+                            { key: 'wired', title: '🔌 Cableado Directo (220v)', desc: 'Tengo un tomacorrientes o adaptador cerca.' },
+                            { key: 'battery', title: '🔋 A Batería Interna', desc: '100% inalámbrico, recargable cada cierto tiempo.' },
+                            { key: 'solar', title: '☀️ Soporta Panel Solar', desc: 'Autónomo con energía solar constante.' }
+                          ].map((opt) => (
+                            <button
+                              key={opt.key}
+                              onClick={() => {
+                                setAdvisorAnswers(prev => ({ ...prev, power: opt.key as any }));
+                                setAdvisorStep(3);
+                              }}
+                              className={`w-full p-3 rounded-xl border text-left transition text-xs cursor-pointer ${
+                                advisorAnswers.power === opt.key
+                                  ? 'bg-blue-600/10 border-blue-500 text-white font-medium shadow-lg'
+                                  : 'bg-white/[0.01] border-white/5 hover:border-white/10 text-gray-300'
+                              }`}
+                            >
+                              <div className="font-bold">{opt.title}</div>
+                              <div className="text-[10px] text-gray-500 font-light mt-0.5">{opt.desc}</div>
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+
+                    {/* STEP 3: Movement Option */}
+                    {advisorStep === 3 && (
+                      <div className="space-y-3">
+                        <h4 className="text-white text-xs font-bold leading-relaxed">
+                          ¿Necesitas que la cámara gire o que vigile en ángulo fijo?
+                        </h4>
+                        <div className="flex flex-col gap-2">
+                          {[
+                            { key: 'pan-tilt', title: '🔄 Giratoria (360°)', desc: 'Giro horizontal y vertical motorizado en vivo.' },
+                            { key: 'static', title: '👁️ Soporte Fijo Estático', desc: 'Lente fija con gran apertura y amplio rango visual.' }
+                          ].map((opt) => (
+                            <button
+                              key={opt.key}
+                              onClick={() => {
+                                setAdvisorAnswers(prev => ({ ...prev, movement: opt.key as any }));
+                                setAdvisorStep(4);
+                              }}
+                              className={`w-full p-3 rounded-xl border text-left transition text-xs cursor-pointer ${
+                                advisorAnswers.movement === opt.key
+                                  ? 'bg-blue-600/10 border-blue-500 text-white font-medium shadow-lg'
+                                  : 'bg-white/[0.01] border-white/5 hover:border-white/10 text-gray-300'
+                              }`}
+                            >
+                              <div className="font-bold">{opt.title}</div>
+                              <div className="text-[10px] text-gray-500 font-light mt-0.5">{opt.desc}</div>
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+
+                    {/* STEP 4: Recording System */}
+                    {advisorStep === 4 && (
+                      <div className="space-y-3">
+                        <h4 className="text-white text-xs font-bold leading-relaxed">
+                          ¿Cómo deseas almacenar el material en video grabado?
+                        </h4>
+                        <div className="flex flex-col gap-2">
+                          {[
+                            { key: 'card', title: '💾 Tarjeta MicroSD Local', desc: 'Grabación autónoma dentro de cada cámara.' },
+                            { key: 'nvr', title: '📺 Central NVR (Grabador IP)', desc: 'Grabación unificada de alto metraje.' }
+                          ].map((opt) => (
+                            <button
+                              key={opt.key}
+                              onClick={() => {
+                                setAdvisorAnswers(prev => ({ ...prev, recording: opt.key as any }));
+                                setAdvisorSubmitted(true);
+                              }}
+                              className={`w-full p-3 rounded-xl border text-left transition text-xs cursor-pointer ${
+                                advisorAnswers.recording === opt.key
+                                  ? 'bg-blue-600/10 border-blue-500 text-white font-medium shadow-lg'
+                                  : 'bg-white/[0.01] border-white/5 hover:border-white/10 text-gray-300'
+                              }`}
+                            >
+                              <div className="font-bold">{opt.title}</div>
+                              <div className="text-[10px] text-gray-500 font-light mt-0.5">{opt.desc}</div>
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+
+                    {/* Navigation back and step status */}
+                    <div className="flex justify-between items-center pt-2.5 border-t border-white/5 font-mono text-[10px]">
+                      <button
+                        onClick={() => {
+                          if (advisorStep > 1) setAdvisorStep(advisorStep - 1);
+                        }}
+                        disabled={advisorStep === 1}
+                        className="px-4 py-1.5 rounded-full border border-white/10 text-gray-400 hover:text-white disabled:opacity-25 disabled:cursor-not-allowed cursor-pointer"
+                      >
+                        Atrás
+                      </button>
+                      <span className="text-gray-500 font-medium">Paso {advisorStep} de 4</span>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="space-y-4">
+                    {/* Chat response confirming recommendations */}
+                    <div className="flex items-start gap-2.5 max-w-[90%]">
+                      <div className="w-7 h-7 rounded-full bg-zinc-900 border border-white/10 text-blue-400 flex items-center justify-center shrink-0">
+                        <Sparkles className="w-3.5 h-3.5" />
+                      </div>
+                      <div className="bg-white/[0.04] border border-white/5 rounded-2xl rounded-tl-none p-3.5 text-xs text-gray-200 leading-relaxed font-light">
+                        ¡Excelente! He analizado el catálogo. Aquí tienes los <strong>3 equipos recomendados</strong> para tu configuración elegida:
+                      </div>
+                    </div>
+
+                    {/* Compact layout cards for recommeded advisor cameras */}
+                    <div className="space-y-2.5">
+                      {advisorRecommendations.map((product) => {
+                        const isCartAdded = inquiryCart.some(item => item.product.id === product.id);
+                        return (
+                          <div 
+                            key={product.id} 
+                            className="bg-zinc-950/90 border border-white/5 rounded-2xl p-3 flex gap-3 items-center group relative overflow-hidden transition hover:border-blue-500/20"
+                          >
+                            <div className="absolute inset-x-0 bottom-0 h-[1.5px] bg-gradient-to-r from-transparent via-blue-500/20 to-transparent" />
+                            
+                            {/* Visual Asset */}
+                            <div className="w-14 h-14 bg-white/[0.02] border border-white/5 rounded-xl flex items-center justify-center p-1.5 shrink-0 relative overflow-hidden group-hover:bg-white/[0.04] transition">
+                              {product.image ? (
+                                <img
+                                  src={product.image}
+                                  alt={product.name}
+                                  referrerPolicy="no-referrer"
+                                  className="max-h-full max-w-full object-contain filter drop-shadow-md transition duration-300 group-hover:scale-110"
+                                />
+                              ) : (
+                                <Camera className="w-5 h-5 text-gray-400" />
+                              )}
+                            </div>
+
+                            {/* Info Block */}
+                            <div className="min-w-0 flex-1">
+                              <h5 
+                                onClick={() => {
+                                  setSelectedProductDetail(product);
+                                  setIsChatOpen(false);
+                                }}
+                                className="text-white text-xs font-bold leading-tight truncate group-hover:text-blue-400 transition cursor-pointer"
+                              >
+                                {product.name}
+                              </h5>
+                              <span className="font-mono text-[8px] text-blue-400 uppercase tracking-widest block mt-1">
+                                Calidad: {product.quality} • {product.category.toUpperCase()}
+                              </span>
+                            </div>
+
+                            {/* Buttons */}
+                            <div className="shrink-0 flex flex-col gap-1 text-right">
+                              <button
+                                onClick={() => {
+                                  setSelectedProductDetail(product);
+                                  setIsChatOpen(false);
+                                }}
+                                className="bg-[#111] hover:bg-[#1a1a1a] border border-white/10 text-gray-300 hover:text-white font-mono text-[8px] uppercase px-2 py-1 rounded-full cursor-pointer transition text-center"
+                              >
+                                Ficha
+                              </button>
+                              
+                              {isCartAdded ? (
+                                <span className="bg-green-500/15 text-green-400 text-[8px] font-mono uppercase px-2 py-1 rounded-full border border-green-500/20 text-center select-none">
+                                  Listo ✓
+                                </span>
+                              ) : (
+                                <button
+                                  onClick={() => addToCart(product)}
+                                  className="bg-blue-600 hover:bg-white text-white hover:text-black font-mono text-[8px] uppercase px-2 py-1 rounded-full cursor-pointer transition font-bold"
+                                >
+                                  + Cotizar
+                                </button>
+                              )}
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+
+                    {/* Reset Button */}
+                    <div className="pt-2 text-center">
+                      <button
+                        onClick={handleResetAdvisor}
+                        className="mx-auto border border-dashed border-white/10 hover:border-blue-500/40 hover:text-blue-400 text-gray-500 font-mono text-[9px] uppercase px-4 py-1.5 rounded-full transition cursor-pointer select-none"
+                      >
+                        🔄 Reiniciar Asesoría
+                      </button>
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              {/* Chat window Footer */}
+              <div className="p-4 bg-zinc-950 border-t border-white/5 space-y-2 shrink-0">
+                <a
+                  href="https://wa.me/51966987662?text=Hola%20TecnoWorld%2C%20solicito%20asesoria%20personalizada%20basada%2520en%252520mi%25252520seleccion."
+                  target="_blank"
+                  rel="noreferrer"
+                  className="w-full bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-mono font-bold text-[10px] uppercase py-3.5 rounded-xl hover:opacity-95 transition cursor-pointer inline-flex items-center justify-center gap-1.5 shadow-lg shadow-blue-500/10 active:scale-95"
+                >
+                  <Phone className="w-3.5 h-3.5" /> Consultar Asesor Humano Directo
+                </a>
+              </div>
+            </motion.div>
+          </>
+        )}
+      </AnimatePresence>
     </div>
   );
 }
