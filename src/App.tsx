@@ -61,6 +61,41 @@ export default function App() {
   const [clientCity, setClientCity] = useState('Arequipa');
   const [clientNote, setClientNote] = useState('');
 
+  // Mobile Touch Swipe Gesture State & Handlers
+  const [touchStart, setTouchStart] = useState<number | null>(null);
+  const [touchEnd, setTouchEnd] = useState<number | null>(null);
+
+  const handleTouchStart = (e: React.TouchEvent) => {
+    setTouchStart(e.targetTouches[0].clientX);
+  };
+
+  const handleTouchMove = (e: React.TouchEvent) => {
+    setTouchEnd(e.targetTouches[0].clientX);
+  };
+
+  const handleTouchEnd = () => {
+    if (!touchStart || !touchEnd) return;
+    const distance = touchStart - touchEnd;
+    const isLeftSwipe = distance > 50;
+    const isRightSwipe = distance < -50;
+    if (isLeftSwipe) {
+      setActiveHeroIndex((prev) => (prev + 1) % heroCameras.length);
+    } else if (isRightSwipe) {
+      setActiveHeroIndex((prev) => (prev - 1 + heroCameras.length) % heroCameras.length);
+    }
+    setTouchStart(null);
+    setTouchEnd(null);
+  };
+
+  // Collapse state for long product descriptions
+  const [expandedProducts, setExpandedProducts] = useState<Record<number, boolean>>({});
+  const toggleExpandProduct = (id: number) => {
+    setExpandedProducts(prev => ({
+      ...prev,
+      [id]: !prev[id]
+    }));
+  };
+
   // Hero Section Active Showcase Camera (initially default to highest spec flagships: EZVIZ X80 4K, H9c 3K, E-B8 2K)
   const heroCameras = useMemo(() => {
     return EZVIZ_PRODUCTS.filter(p => [13, 12, 22].includes(p.id));
@@ -366,79 +401,23 @@ export default function App() {
         
         {/* Cinematic Showcase Hero Section */}
         {activeTab === 'catalog' && (
-          <section className="mb-20 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center bg-[#090909]/40 border border-white/5 rounded-3xl p-8 md:p-12 relative overflow-hidden backdrop-blur-md">
+          <section 
+            onTouchStart={handleTouchStart}
+            onTouchMove={handleTouchMove}
+            onTouchEnd={handleTouchEnd}
+            className="mb-20 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center bg-[#090909]/40 border border-white/5 rounded-3xl p-6 sm:p-8 md:p-12 relative overflow-hidden backdrop-blur-md select-none"
+          >
             
             {/* Background lighting simulation inside Showcase */}
             <div className="absolute inset-0 floating-lens-glow opacity-60 pointer-events-none" />
             <div className="absolute -right-20 -top-20 w-80 h-80 rounded-full bg-[#00dbe9]/5 blur-3xl pointer-events-none" />
 
-            <div className="lg:col-span-7 space-y-6">
-              <div className="flex items-center gap-2">
-                <span className="bg-[#00dbe9]/10 text-[#00dbe9] text-[10px] font-mono tracking-widest uppercase px-3 py-1 rounded-full font-bold border border-[#00dbe9]/20">
-                  FLAGSHIP SHOWCASE
-                </span>
-                <span className="text-gray-500 font-mono text-xs">TECNO-SELECT</span>
-              </div>
-
-              <h1 className="font-display text-4xl md:text-6xl font-bold tracking-tight text-white leading-tight">
-                {activeHero.name} <span className="text-[#00dbe9]">{activeHero.quality}</span>
-              </h1>
-
-              <p className="text-gray-400 text-base md:text-lg max-w-2xl leading-relaxed">
-                {activeHero.characteristics} Un equipo inteligente con lentes de alta penetración y tecnología disuasiva de vanguardia para perímetros exigentes.
-              </p>
-
-              {/* Grid of Key Features */}
-              <div className="grid grid-cols-2 gap-4 pt-4 border-t border-white/5 max-w-xl">
-                {activeHero.highlights.slice(0, 4).map((hl, i) => (
-                  <div key={i} className="spec-line flex flex-col">
-                    <span className="text-[10px] uppercase font-mono tracking-wider text-[#00dbe9]">Característica {i + 1}</span>
-                    <span className="text-white text-sm font-medium">{hl}</span>
-                  </div>
-                ))}
-              </div>
-
-              {/* Action buttons */}
-              <div className="flex flex-wrap gap-4 pt-6">
-                <button
-                  onClick={() => addToCart(activeHero)}
-                  className="bg-[#00dbe9] text-black font-mono font-bold text-xs uppercase px-8 py-3.5 rounded-full hover:bg-white hover:shadow-lg hover:shadow-[#00dbe9]/15 transition duration-300 active:scale-95 cursor-pointer inline-flex items-center gap-2 btn-shine-effect"
-                >
-                  <ShoppingCart className="w-4 h-4" /> COTIZAR ESTE EQUIPO
-                </button>
-                <button
-                  onClick={() => {
-                    handleCompareToggle(activeHero.id);
-                  }}
-                  className={`px-6 py-3.5 rounded-full font-mono text-xs uppercase font-medium transition cursor-pointer border ${
-                    selectedCompareIds.includes(activeHero.id)
-                      ? 'bg-[#00dbe9]/10 text-[#00dbe9] border-[#00dbe9]'
-                      : 'bg-transparent text-gray-300 border-white/10 hover:border-white'
-                  }`}
-                >
-                  {selectedCompareIds.includes(activeHero.id) ? '✓ SELECCIONADO PARA COMPARAR' : 'COMPARAR EQUIPO'}
-                </button>
-              </div>
-
-              {/* Navigation dots to toggle flagship showcase */}
-              <div className="flex items-center gap-3 pt-4">
-                <span className="text-xs text-gray-500 font-mono">Modelos Destacados:</span>
-                {heroCameras.map((cam, idx) => (
-                  <button
-                    key={cam.id}
-                    onClick={() => setActiveHeroIndex(idx)}
-                    className={`h-2.5 rounded-full transition-all duration-300 cursor-pointer ${
-                      activeHeroIndex === idx ? 'w-10 bg-[#00dbe9]' : 'w-2.5 bg-gray-700 hover:bg-gray-500'
-                    }`}
-                    title={cam.name}
-                  />
-                ))}
-              </div>
-            </div>
-
-            {/* Stylized Futuristic Camerabox display representing "Obisidian Optics" design */}
-            <div className="lg:col-span-5 flex items-center justify-center">
-              <div className="relative w-72 h-72 md:w-80 md:h-80 rounded-full border border-white/10 bg-[#090909] flex items-center justify-center p-6 group transition-all duration-500 shadow-2xl shadow-cyan-950/20">
+            {/* Right Column (Image/Aura) visually on top for mobile screens */}
+            <div className="lg:col-span-5 flex flex-col items-center justify-center order-first lg:order-last w-full">
+              <div 
+                className="relative w-64 h-64 sm:w-72 sm:h-72 md:w-80 md:h-80 rounded-full border border-white/10 bg-[#090909] flex items-center justify-center p-4 group transition-all duration-500 shadow-2xl shadow-cyan-950/20"
+                onClick={() => setSelectedProductDetail(activeHero)}
+              >
                 {/* Neon Aura Rings */}
                 <div className="absolute inset-2 rounded-full border border-[#00dbe9]/5 animate-ping duration-3000 opacity-20" />
                 <div className="absolute inset-8 rounded-full border border-white/5" />
@@ -452,21 +431,20 @@ export default function App() {
                 {/* 3D Security Camera Vector Artwork Representation or Premium PNG Image */}
                 <div 
                   className="relative z-10 flex flex-col items-center justify-center transition duration-500 group-hover:scale-105 cursor-pointer"
-                  onClick={() => setSelectedProductDetail(activeHero)}
                 >
                   <div className="absolute -top-12 text-center pointer-events-none">
-                    <span className="font-mono text-[10px] text-gray-500 tracking-widest">{activeHero.quality} RES</span>
+                    <span className="font-mono text-[10px] text-gray-400 tracking-widest">{activeHero.quality} RES</span>
                   </div>
 
                   {activeHero.image ? (
-                    <div className="relative w-44 h-44 md:w-52 md:h-52 flex items-center justify-center select-none">
+                    <div className="relative w-36 h-36 sm:w-44 sm:h-44 md:w-52 md:h-52 flex items-center justify-center select-none">
                       {/* Immersive backing radial glow */}
                       <div className="absolute inset-0 bg-gradient-to-tr from-[#00dbe9]/10 to-blue-500/15 rounded-full blur-2xl animate-pulse pointer-events-none" />
                       <img 
                         src={activeHero.image} 
                         alt={activeHero.name}
                         referrerPolicy="no-referrer"
-                        className="max-h-[170px] max-w-full object-contain filter drop-shadow-[0_20px_35px_rgba(0,0,0,0.85)] transition-all duration-300 z-10"
+                        className="max-h-[120px] sm:max-h-[150px] md:max-h-[170px] max-w-full object-contain filter drop-shadow-[0_15px_30px_rgba(0,0,0,0.85)] transition-all duration-300 z-10"
                       />
                     </div>
                   ) : (
@@ -477,9 +455,9 @@ export default function App() {
                       </div>
 
                       {/* Camera spherical head */}
-                      <div className="w-36 h-36 bg-gradient-to-b from-zinc-900 via-zinc-950 to-black rounded-full border border-white/15 shadow-inner flex items-center justify-center relative my-2">
+                      <div className="w-32 h-32 sm:w-36 sm:h-36 bg-gradient-to-b from-zinc-900 via-zinc-950 to-black rounded-full border border-white/15 shadow-inner flex items-center justify-center relative my-2">
                         {/* Glowing Lens Ring */}
-                        <div className="w-24 h-24 rounded-full border-2 border-[#00dbe9]/30 flex items-center justify-center p-1.5 shadow-lg shadow-cyan-900/30">
+                        <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-full border-2 border-[#00dbe9]/30 flex items-center justify-center p-1.5 shadow-lg shadow-cyan-900/30">
                           {/* Deep black lens */}
                           <div className="w-full h-full bg-black rounded-full border border-zinc-800 flex items-center justify-center relative overflow-hidden">
                             {/* Lens reflection spot */}
@@ -487,9 +465,9 @@ export default function App() {
                             <div className="absolute bottom-2 left-6 w-3 h-3 rounded-full bg-cyan-400/20 blur-sm" />
 
                             {/* Camera Core Aperture */}
-                            <div className="w-10 h-10 rounded-full bg-[#050505] border-2 border-zinc-900 flex items-center justify-center">
-                              <div className="w-4.5 h-4.5 rounded-full bg-[#00dbe9] shadow-inner shadow-[#00dbe9] flex items-center justify-center">
-                                <div className="w-2 h-2 rounded-full bg-black" />
+                            <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-[#050505] border-2 border-zinc-900 flex items-center justify-center">
+                              <div className="w-3.5 h-3.5 sm:w-4.5 sm:h-4.5 rounded-full bg-[#00dbe9] shadow-inner shadow-[#00dbe9] flex items-center justify-center">
+                                <div className="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-black" />
                               </div>
                             </div>
                           </div>
@@ -517,15 +495,84 @@ export default function App() {
                   </span>
                 </div>
 
-                {/* Technical data box floating */}
-                <div className="absolute -bottom-6 bg-[#0e0e0e]/95 px-4 py-2.5 rounded-xl border border-white/10 text-center shadow-lg w-52">
-                  <div className="font-mono text-[9px] text-gray-500 uppercase">Detector de Objetos</div>
-                  <div className="text-white text-xs font-semibold flex items-center justify-center gap-1">
-                    <Sparkles className="w-3.5 h-3.5 text-[#00dbe9]" /> Inteligencia IA Activa
+                {/* Technical data box floating - adapted for small screens */}
+                <div className="absolute -bottom-4 sm:-bottom-6 bg-[#0e0e0e]/95 px-3 py-2 sm:px-4 sm:py-2.5 rounded-xl border border-white/10 text-center shadow-lg w-44 sm:w-52">
+                  <div className="font-mono text-[8px] sm:text-[9px] text-gray-500 uppercase">Detector de Objetos</div>
+                  <div className="text-white text-[10px] sm:text-xs font-semibold flex items-center justify-center gap-1">
+                    <Sparkles className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-[#00dbe9]" /> Inteligencia IA Activa
                   </div>
                 </div>
               </div>
+
+              {/* Mobile slide hint */}
+              <span className="text-[10px] text-gray-500 font-mono block sm:hidden mt-8 animate-pulse text-center">
+                ← Desliza hacia los lados para explorar modelos →
+              </span>
             </div>
+
+            {/* Left Column (Details/Metadata) */}
+            <div className="lg:col-span-7 space-y-4 sm:space-y-6">
+              <div className="flex items-center gap-2">
+                <span className="bg-[#00dbe9]/10 text-[#00dbe9] text-[10px] font-mono tracking-widest uppercase px-3 py-1 rounded-full font-bold border border-[#00dbe9]/20">
+                  FLAGSHIP SHOWCASE
+                </span>
+                <span className="text-gray-500 font-mono text-xs">TECNO-SELECT</span>
+              </div>
+
+              <h1 className="font-display text-3xl sm:text-4xl md:text-6xl font-bold tracking-tight text-white leading-tight">
+                {activeHero.name} <span className="text-[#00dbe9]">{activeHero.quality}</span>
+              </h1>
+
+              <p className="text-gray-400 text-sm sm:text-base md:text-lg max-w-2xl leading-relaxed">
+                {activeHero.characteristics} Un equipo inteligente con lentes de alta penetración y tecnología disuasiva de vanguardia para perímetros exigentes.
+              </p>
+
+              {/* Grid of Key Features */}
+              <div className="grid grid-cols-2 gap-3 sm:gap-4 pt-4 border-t border-white/5 max-w-xl">
+                {activeHero.highlights.slice(0, 4).map((hl, i) => (
+                  <div key={i} className="spec-line flex flex-col">
+                    <span className="text-[9px] sm:text-[10px] uppercase font-mono tracking-wider text-[#00dbe9]">Característica {i + 1}</span>
+                    <span className="text-white text-xs sm:text-sm font-medium">{hl}</span>
+                  </div>
+                ))}
+              </div>
+
+              {/* Action buttons with full responsiveness */}
+              <div className="flex flex-col sm:flex-row gap-3 pt-4 w-full sm:w-auto">
+                <button
+                  onClick={() => addToCart(activeHero)}
+                  className="w-full sm:w-auto bg-[#00dbe9] text-black font-mono font-bold text-xs uppercase px-6 sm:px-8 py-3.5 sm:py-4 rounded-full hover:bg-white hover:shadow-lg hover:shadow-[#00dbe9]/15 transition duration-300 active:scale-95 cursor-pointer inline-flex items-center justify-center gap-2 btn-shine-effect"
+                >
+                  <ShoppingCart className="w-4 h-4" /> COTIZAR ESTE EQUIPO
+                </button>
+                <button
+                  onClick={() => handleCompareToggle(activeHero.id)}
+                  className={`w-full sm:w-auto px-5 sm:px-6 py-3.5 sm:py-4 rounded-full font-mono text-xs uppercase font-medium transition cursor-pointer border text-center ${
+                    selectedCompareIds.includes(activeHero.id)
+                      ? 'bg-[#00dbe9]/10 text-[#00dbe9] border-[#00dbe9]'
+                      : 'bg-transparent text-gray-300 border-white/10 hover:border-white'
+                  }`}
+                >
+                  {selectedCompareIds.includes(activeHero.id) ? '✓ SELECCIONADO PARA COMPARAR' : 'COMPARAR EQUIPO'}
+                </button>
+              </div>
+
+              {/* Navigation dots to toggle flagship showcase */}
+              <div className="flex items-center gap-3 pt-2">
+                <span className="text-xs text-gray-500 font-mono">Modelos Destacados:</span>
+                {heroCameras.map((cam, idx) => (
+                  <button
+                    key={cam.id}
+                    onClick={() => setActiveHeroIndex(idx)}
+                    className={`h-2.5 rounded-full transition-all duration-300 cursor-pointer ${
+                      activeHeroIndex === idx ? 'w-10 bg-[#00dbe9]' : 'w-2.5 bg-gray-700 hover:bg-gray-500'
+                    }`}
+                    title={cam.name}
+                  />
+                ))}
+              </div>
+            </div>
+
           </section>
         )}
 
@@ -675,7 +722,7 @@ export default function App() {
                 </button>
               </div>
             ) : (
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8">
                 {filteredProducts.map((product) => {
                   const isCompareSelected = selectedCompareIds.includes(product.id);
                   const isCartAdded = inquiryCart.some(item => item.product.id === product.id);
@@ -743,13 +790,24 @@ export default function App() {
                       </div>
 
                       {/* Title & Characteristics */}
-                      <div className="space-y-2 mb-6 cursor-pointer" onClick={() => setSelectedProductDetail(product)}>
-                        <h3 className="font-display text-xl font-bold text-white group-hover:text-[#00dbe9] transition duration-300">
+                      <div className="space-y-2 mb-4">
+                        <h3 
+                          className="font-display text-xl font-bold text-white group-hover:text-[#00dbe9] transition duration-300 cursor-pointer"
+                          onClick={() => setSelectedProductDetail(product)}
+                        >
                           {product.name}
                         </h3>
-                        <p className="text-gray-400 text-xs leading-normal line-clamp-3">
-                          {product.characteristics}
-                        </p>
+                        <div className="text-gray-400 text-xs leading-normal">
+                          <p className={expandedProducts[product.id] ? 'whitespace-normal text-gray-300 font-light' : 'line-clamp-2'}>
+                            {product.characteristics}
+                          </p>
+                          <button
+                            onClick={() => toggleExpandProduct(product.id)}
+                            className="text-[#00dbe9] hover:underline mt-1.5 font-mono text-[9px] uppercase tracking-wider block cursor-pointer transition select-none"
+                          >
+                            {expandedProducts[product.id] ? '▲ Ocultar Datos' : '▼ Ver Características'}
+                          </button>
+                        </div>
                       </div>
 
                       {/* Premium Technical Line-Highlight Details */}
@@ -1071,7 +1129,7 @@ export default function App() {
                   </div>
 
                   {/* Recommendations Display */}
-                  <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
                     {advisorRecommendations.map((product, idx) => {
                       const isCartAdded = inquiryCart.some(item => item.product.id === product.id);
 
@@ -1122,9 +1180,17 @@ export default function App() {
                             <span className="text-[10px] font-mono tracking-widest text-[#00dbe9]/80 uppercase block mb-3">
                               CATEGORÍA: {product.category.toUpperCase()}
                             </span>
-                            <p className="text-gray-400 text-xs leading-normal line-clamp-3">
-                              {product.characteristics}
-                            </p>
+                            <div className="text-gray-400 text-xs leading-normal">
+                              <p className={expandedProducts[product.id] ? 'whitespace-normal text-gray-300 font-light' : 'line-clamp-2'}>
+                                {product.characteristics}
+                              </p>
+                              <button
+                                onClick={() => toggleExpandProduct(product.id)}
+                                className="text-[#00dbe9] hover:underline mt-1.5 font-mono text-[9px] uppercase tracking-wider block cursor-pointer transition select-none"
+                              >
+                                {expandedProducts[product.id] ? '▲ Ocultar Datos' : '▼ Ver Características'}
+                              </button>
+                            </div>
                           </div>
 
                           {/* Matching logic tags */}
@@ -1846,37 +1912,59 @@ export default function App() {
               Visitas guiadas en nuestra Tienda Física Ubicada estratégicamente en Cerro Colorado. Podrás validar e interactuar con el funcionamiento de los lentes 2K, 3K y 4K antes de la instalación definitiva en tu hogar, comercio o garaje.
             </p>
 
-            <div className="space-y-3 pt-4 font-mono text-xs">
-              <div className="flex items-start gap-3">
-                <MapPin className="w-5 h-5 text-[#00dbe9] shrink-0" />
-                <div>
-                  <span className="text-white font-bold block mb-1">Distribuidor Oficial: TecnoWorld</span>
-                  <span className="text-gray-400">CC Plaza Norte C-11, Cerro Colorado, Arequipa (Perú)</span>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-4">
+              {/* Touch cell: Map Location Info */}
+              <div 
+                onClick={copyLocation}
+                className="flex items-start gap-3.5 p-4 bg-white/[0.02] border border-white/5 hover:border-[#00dbe9]/30 rounded-2xl transition duration-300 cursor-pointer active:scale-[0.98] select-none"
+                title="Toca para copiar la ubicación"
+              >
+                <div className="p-2.5 bg-[#00dbe9]/10 rounded-full text-[#00dbe9] shrink-0 mt-0.5">
+                  <MapPin className="w-5 h-5" />
+                </div>
+                <div className="min-w-0">
+                  <span className="text-white font-semibold block text-xs">Ubicación de Tienda</span>
+                  <span className="text-gray-300 font-bold block text-sm mt-0.5">CC Plaza Norte C-11</span>
+                  <span className="text-gray-400 text-xs block leading-tight mt-0.5">Cerro Colorado, Arequipa</span>
+                  <span className="text-[#00dbe9] text-[9px] uppercase tracking-wider font-mono font-bold block mt-2">
+                    {locationCopied ? '¡Copiado! ✓' : '☞ Toca para copiar'}
+                  </span>
                 </div>
               </div>
-              <div className="flex items-center gap-3">
-                <Phone className="w-5 h-5 text-[#00dbe9] shrink-0" />
-                <div>
-                  <span className="text-white font-bold block mb-1">Celular de Ventas Directas</span>
-                  <a href="tel:+51966987662" className="text-gray-400 hover:text-[#00dbe9] transition">+51 966 987 662</a>
+
+              {/* Touch cell: Phone Dialer */}
+              <a 
+                href="tel:+51966987662"
+                className="flex items-start gap-3.5 p-4 bg-white/[0.02] border border-white/5 hover:border-[#00dbe9]/30 rounded-2xl transition duration-300 cursor-pointer active:scale-[0.98] select-none text-left"
+                title="Toca para llamar directamente"
+              >
+                <div className="p-2.5 bg-[#00dbe9]/10 rounded-full text-[#00dbe9] shrink-0 mt-0.5">
+                  <Phone className="w-5 h-5" />
                 </div>
-              </div>
+                <div className="min-w-0">
+                  <span className="text-white font-semibold block text-xs">Llamar Directo Ventas</span>
+                  <span className="text-white font-bold block text-sm mt-0.5 leading-snug">TecnoWorld</span>
+                  <span className="text-[#00dbe9] text-base font-extrabold tracking-wide block hover:underline mt-1">
+                    966 987 662
+                  </span>
+                </div>
+              </a>
             </div>
 
-            <div className="flex gap-4 pt-4">
+            <div className="flex flex-col sm:flex-row gap-3 pt-4 w-full">
               <a
                 href="https://wa.me/51966987662?text=Hola%20TecnoWorld%2C%20quisiera%20saber%20el%20horario%20de%20atencion%20de%20su%20tienda%20en%20Arequipa."
                 target="_blank"
                 rel="noreferrer"
-                className="bg-[#00dbe9] text-black font-mono font-bold text-xs uppercase px-6 py-3 rounded-full hover:bg-white transition cursor-pointer"
+                className="flex-1 bg-[#00dbe9] text-black font-mono font-bold text-xs uppercase py-4 rounded-full hover:bg-white transition cursor-pointer text-center inline-flex items-center justify-center gap-2 select-none active:scale-95 shadow-lg shadow-[#00dbe9]/10"
               >
-                Horario de Atención
+                <MessageSquare className="w-4 h-4 text-black" fill="currentColor" /> Horario de Atención
               </a>
               <button
                 onClick={copyLocation}
-                className="border border-white/10 text-gray-300 hover:text-white px-5 py-3 rounded-full font-mono text-xs cursor-pointer active:scale-95 transition"
+                className="flex-1 border border-white/10 text-gray-300 hover:text-white py-4 rounded-full font-mono text-xs cursor-pointer active:scale-95 transition text-center select-none"
               >
-                {locationCopied ? '¡Copiado al Portapapeles!' : 'Copiar Ubicación'}
+                {locationCopied ? '¡Copiado al Portapapeles! ✓' : 'Copiar Ubicación'}
               </button>
             </div>
           </div>
