@@ -1,6 +1,6 @@
 {
-  "name": "Catalogo EZVIZ - TecnoWorld",
-  "description": "Catalogo interactivo premium de camaras de seguridad inteligente EZVIZ por TecnoWorld, Arequipa.",
+  "name": "Catalogo EZVIZ - M-Cam Seguridad",
+  "description": "Catalogo interactivo premium de camaras de seguridad inteligente EZVIZ por M-Cam Seguridad, Arequipa.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

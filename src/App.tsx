@@ -68,14 +68,14 @@ export default function App() {
 
   useEffect(() => {
     // Show only the first time they open mobile or tablet (or on request via help)
-    const hasCompletedTour = localStorage.getItem('tecnoworld_tour_completed');
+    const hasCompletedTour = localStorage.getItem('mcam_tour_completed');
     if (!hasCompletedTour && window.innerWidth < 1024) {
       setShowTour(true);
     }
   }, []);
 
   const handleFinishTour = () => {
-    localStorage.setItem('tecnoworld_tour_completed', 'true');
+    localStorage.setItem('mcam_tour_completed', 'true');
     setShowTour(false);
   };
 
@@ -301,8 +301,8 @@ export default function App() {
       itemsStr += `🔹 [${item.quantity}u.] *${item.product.name}* (Resolución: ${item.product.quality}) - Cat: ${item.product.category.toUpperCase()}\n`;
     });
 
-    const header = `💎 *SOLICITUD DE COTIZACIÓN PREMIUM - TECNOWORLD*\n\n`;
-    const intro = `Hola TecnoWorld, me gustaría solicitar asesoría y cotización para mi sistema de seguridad inteligente con los siguientes detalles:\n\n`;
+    const header = `💎 *SOLICITUD DE COTIZACIÓN PREMIUM - M-CAM SEGURIDAD*\n\n`;
+    const intro = `Hola M-Cam Seguridad, me gustaría solicitar asesoría y cotización para mi sistema de seguridad inteligente con los siguientes detalles:\n\n`;
     const footer = `\n💬 Por favor, indíquenme disponibilidad y costos de instalación en la ubicación del Centro Comercial Plaza Norte Arequipa.`;
 
     const fullMessage = `${header}${intro}${nameStr}${cityStr}${noteStr}\n${itemsStr}${footer}`;
@@ -348,7 +348,7 @@ export default function App() {
               </div>
             </div>
             <div>
-              <span className="font-display font-medium text-lg leading-none tracking-tight block text-white">TECNOWORLD</span>
+              <span className="font-display font-medium text-lg leading-none tracking-tight block text-white">M-CAM SEGURIDAD</span>
               <span className="font-mono text-[9px] text-[#00dbe9] uppercase tracking-[0.2em] block">Sistemas de Seguridad</span>
             </div>
           </div>
@@ -1184,7 +1184,7 @@ export default function App() {
                         🎉 ¡Tus Opciones Ideales Listas!
                       </h3>
                       <p className="text-sm text-gray-400">
-                        Evaluamos las necesidades de tu casa o negocio y las emparejamos con el ecosistema de TecnoWorld.
+                        Evaluamos las necesidades de tu casa o negocio y las emparejamos con el ecosistema de M-Cam Seguridad.
                       </p>
                     </div>
                     <button
@@ -1304,7 +1304,7 @@ export default function App() {
                         📋 ¿Estás listo para enviar tu consulta?
                       </h4>
                       <p className="text-gray-400 text-xs">
-                        Agrega los equipos que desees a la lista y dales click para enviar tu solicitud directa a TecnoWorld vía WhatsApp.
+                        Agrega los equipos que desees a la lista y dales click para enviar tu solicitud directa a M-Cam Seguridad vía WhatsApp.
                       </p>
                     </div>
                     <button
@@ -1630,7 +1630,7 @@ export default function App() {
                   </div>
                   <div>
                     <h3 className="font-display font-bold text-lg text-white">Mi Lista de Consulta</h3>
-                    <p className="text-[10px] font-mono text-gray-500 uppercase tracking-widest">EZVIZ TecnoWorld</p>
+                    <p className="text-[10px] font-mono text-gray-500 uppercase tracking-widest">EZVIZ M-Cam Seguridad</p>
                   </div>
                 </div>
                 <button
@@ -1800,7 +1800,7 @@ export default function App() {
                   </button>
 
                   <p className="text-[10px] text-gray-500 text-center leading-normal">
-                    La cotización se enviará de forma real y directa al celular de ventas de TecnoWorld: <strong className="text-[#00dbe9] font-medium">+51 966 987 662</strong>.
+                    La cotización se enviará de forma real y directa al celular de ventas de M-Cam Seguridad: <strong className="text-[#00dbe9] font-medium">+51 966 987 662</strong>.
                   </p>
                 </div>
               )}
@@ -1913,7 +1913,7 @@ export default function App() {
                 </div>
 
                 <div className="space-y-2">
-                  <h4 className="text-xs font-mono text-gray-500 uppercase tracking-widest">Servicios Adicionales de TecnoWorld</h4>
+                  <h4 className="text-xs font-mono text-gray-500 uppercase tracking-widest">Servicios Adicionales de M-Cam Seguridad</h4>
                   <ul className="text-xs text-gray-400 space-y-1.5 font-light">
                     <li className="flex items-center gap-2">
                       <span className="w-1.5 h-1.5 rounded-full bg-[#3b82f6]" />
@@ -2010,7 +2010,7 @@ export default function App() {
                 </div>
                 <div className="min-w-0">
                   <span className="text-white font-semibold block text-xs">Llamar Directo Ventas</span>
-                  <span className="text-white font-bold block text-sm mt-0.5 leading-snug">TecnoWorld</span>
+                  <span className="text-white font-bold block text-sm mt-0.5 leading-snug">M-Cam Seguridad</span>
                   <span className="text-[#00dbe9] text-base font-extrabold tracking-wide block hover:underline mt-1">
                     966 987 662
                   </span>
@@ -2020,7 +2020,7 @@ export default function App() {
 
             <div className="flex flex-col sm:flex-row gap-3 pt-4 w-full">
               <a
-                href="https://wa.me/51966987662?text=Hola%20TecnoWorld%2C%20quisiera%20saber%20el%20horario%20de%20atencion%20de%20su%20tienda%20en%20Arequipa."
+                href="https://wa.me/51966987662?text=Hola%20M-Cam%20Seguridad%2C%20quisiera%20saber%20el%20horario%20de%20atencion%20de%20su%20tienda%20en%20Arequipa."
                 target="_blank"
                 rel="noreferrer"
                 className="flex-1 bg-[#00dbe9] text-black font-mono font-bold text-xs uppercase py-4 rounded-full hover:bg-white transition cursor-pointer text-center inline-flex items-center justify-center gap-2 select-none active:scale-95 shadow-lg shadow-[#00dbe9]/10"
@@ -2046,7 +2046,7 @@ export default function App() {
                 <MapPin className="w-6 h-6 animate-bounce" />
               </div>
               <div className="space-y-1">
-                <span className="font-mono text-[9px] text-[#00dbe9] uppercase tracking-wider block">SHOWROOM TECNOWORLD</span>
+                <span className="font-mono text-[9px] text-[#00dbe9] uppercase tracking-wider block">SHOWROOM M-CAM SEGURIDAD</span>
                 <span className="text-white font-bold block text-sm">Cerro Colorado - C.C. Plaza Norte C-11</span>
                 <span className="text-gray-500 text-xs text-center block max-w-xs mx-auto font-light leading-snug">
                   Costado del ingreso principal comercial, Arequipa. Soporte presencial y stock de repuestos inmediato.
@@ -2063,7 +2063,7 @@ export default function App() {
           
           <div className="flex flex-col md:flex-row justify-between items-start gap-10 border-b border-white/5 pb-12">
             <div className="space-y-4 max-w-md">
-              <h3 className="font-display text-2xl font-bold tracking-wider text-white">TECNOWORLD</h3>
+              <h3 className="font-display text-2xl font-bold tracking-wider text-white">M-CAM SEGURIDAD</h3>
               <p className="text-gray-400 text-xs font-light leading-relaxed">
                 Distribuidor certificado de tecnología de seguridad inteligente EZVIZ. Pioneros en óptica digital y soluciones de videovigilancia ultrafluida para la región sur del Perú.
               </p>
@@ -2072,7 +2072,7 @@ export default function App() {
             <div className="flex flex-col gap-3 font-mono text-xs text-left md:text-right">
               <div>
                 <span className="text-gray-500 mr-2">Distribuidor:</span>
-                <strong className="text-[#00dbe9] font-medium uppercase">TecnoWorld</strong>
+                <strong className="text-[#00dbe9] font-medium uppercase">M-Cam Seguridad</strong>
               </div>
               <div>
                 <span className="text-gray-500 mr-2">Celular de Ventas:</span>
@@ -2087,7 +2087,7 @@ export default function App() {
 
           <div className="flex flex-col md:flex-row justify-between items-center text-xs font-mono text-gray-500 gap-6">
             <span>
-              &copy; 2026 TECNOWORLD PRECISION. TODOS LOS DERECHOS RESERVADOS.
+              &copy; 2026 M-CAM SEGURIDAD. TODOS LOS DERECHOS RESERVADOS.
             </span>
 
             <div className="flex flex-wrap gap-6 text-gray-400">
@@ -2171,7 +2171,7 @@ export default function App() {
                     <Sparkles className="w-3.5 h-3.5" />
                   </div>
                   <div className="bg-white/[0.04] border border-white/5 rounded-2xl rounded-tl-none p-3.5 text-xs text-gray-200 leading-relaxed font-light">
-                    ¡Hola! Soy tu <strong>Asesor Técnico de TecnoWorld</strong>. 
+                    ¡Hola! Soy tu <strong>Asesor Técnico de M-Cam Seguridad</strong>. 
                     <br /><br />
                     Te guiaré paso a paso entre las 24 cámaras de nuestro catálogo para sugerirte los 3 modelos que mejor se adapten a tu caso.
                   </div>
@@ -2430,7 +2430,7 @@ export default function App() {
               {/* Chat window Footer */}
               <div className="p-4 bg-zinc-950 border-t border-white/5 space-y-2 shrink-0">
                 <a
-                  href="https://wa.me/51966987662?text=Hola%20TecnoWorld%2C%20solicito%20asesoria%20personalizada%20basada%2520en%252520mi%25252520seleccion."
+                  href="https://wa.me/51966987662?text=Hola%20M-Cam%20Seguridad%2C%20solicito%20asesoria%20personalizada%20basada%2520en%252520mi%25252520seleccion."
                   target="_blank"
                   rel="noreferrer"
                   className="w-full bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-mono font-bold text-[10px] uppercase py-3.5 rounded-xl hover:opacity-95 transition cursor-pointer inline-flex items-center justify-center gap-1.5 shadow-lg shadow-blue-500/10 active:scale-95"
@@ -2496,7 +2496,7 @@ export default function App() {
                         <Sparkles className="w-6 h-6" />
                       </div>
                       <h4 className="font-display font-bold text-base text-white leading-tight">
-                        ¡Bienvenido a TecnoWorld Arequipa!
+                        ¡Bienvenido a M-Cam Seguridad Arequipa!
                       </h4>
                       <p className="text-gray-300 text-xs leading-relaxed font-light">
                         Diseñamos este catálogo móvil interactivo para ayudarte a descubrir los mejores sistemas de seguridad inteligentes. 
