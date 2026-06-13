@@ -2,7 +2,7 @@ export interface CameraProduct {
   id: number;
   name: string;
   quality: string;
-  category: 'interior' | 'exterior' | 'bateria' | 'nvr';
+  category: 'interior' | 'exterior' | 'bateria' | 'nvr' | 'soportes';
   characteristics: string;
   image?: string;
   // Specific technical boolean tags for filters and neat specs list
@@ -26,7 +26,7 @@ export interface InquiryItem {
   quantity: number;
 }
 
-export type CategoryFilter = 'all' | 'interior' | 'exterior' | 'bateria' | 'nvr';
+export type CategoryFilter = 'all' | 'interior' | 'exterior' | 'bateria' | 'nvr' | 'soportes';
 
 export interface AdvisorAnswers {
   area?: 'interior' | 'exterior' | 'both';

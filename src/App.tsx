@@ -62,6 +62,28 @@ export default function App() {
   const [clientNote, setClientNote] = useState('');
   const [isChatOpen, setIsChatOpen] = useState(false);
 
+  // Onboarding Guided Tour
+  const [showTour, setShowTour] = useState(false);
+  const [tourStep, setTourStep] = useState(1);
+
+  useEffect(() => {
+    // Show only the first time they open mobile or tablet (or on request via help)
+    const hasCompletedTour = localStorage.getItem('tecnoworld_tour_completed');
+    if (!hasCompletedTour && window.innerWidth < 1024) {
+      setShowTour(true);
+    }
+  }, []);
+
+  const handleFinishTour = () => {
+    localStorage.setItem('tecnoworld_tour_completed', 'true');
+    setShowTour(false);
+  };
+
+  const handleRestartTour = () => {
+    setTourStep(1);
+    setShowTour(true);
+  };
+
   // Mobile Touch Swipe Gesture State & Handlers
   const [touchStart, setTouchStart] = useState<number | null>(null);
   const [touchEnd, setTouchEnd] = useState<number | null>(null);
@@ -372,6 +394,15 @@ export default function App() {
 
           <div className="flex items-center gap-4">
             <button
+              id="top-tour-btn"
+              onClick={handleRestartTour}
+              className="bg-[#111] hover:bg-[#1a1a1a] border border-white/10 p-2.5 rounded-full transition duration-300 flex items-center justify-center cursor-pointer group"
+              title="Iniciar Tour Guiado"
+            >
+              <HelpCircle className="w-5 h-5 text-[#e5e2e1] group-hover:text-[#00dbe9] transition" />
+            </button>
+
+            <button
               id="top-cart-btn"
               onClick={() => setShowCartDrawer(true)}
               className="relative bg-[#111] hover:bg-[#1a1a1a] border border-white/10 p-2.5 rounded-full transition duration-300 flex items-center justify-center cursor-pointer group"
@@ -646,7 +677,8 @@ export default function App() {
                     { id: 'interior', label: 'Cámaras Interior' },
                     { id: 'exterior', label: 'Exteriores 360' },
                     { id: 'bateria', label: 'A Batería / Solar' },
-                    { id: 'nvr', label: 'Centros NVR' }
+                    { id: 'nvr', label: 'Centros NVR' },
+                    { id: 'soportes', label: 'Soportes / Brazos' }
                   ].map((cat) => (
                     <button
                       key={cat.id}
@@ -2408,6 +2440,197 @@ export default function App() {
               </div>
             </motion.div>
           </>
+        )}
+      </AnimatePresence>
+
+      {/* Onboarding Tour Overlay Mode */}
+      <AnimatePresence>
+        {showTour && (
+          <div className="fixed inset-0 z-[100000] flex items-center justify-center select-none overflow-hidden font-sans">
+            {/* Backdrop with elegant blurring and mask */}
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              className="absolute inset-0 bg-[#020203]/90 backdrop-blur-md"
+              onClick={handleFinishTour}
+            />
+
+            {/* Simulated Spotlight glow overlays depending on current step */}
+            {tourStep === 2 && (
+              <div className="fixed bottom-6 right-6 w-24 h-24 rounded-full border-2 border-[#00dbe9] bg-[#00dbe9]/10 animate-pulse pointer-events-none z-[100002] shadow-[0_0_55px_rgba(0,219,233,0.45)]" />
+            )}
+            {tourStep === 3 && (
+              <div className="fixed bottom-0 inset-x-0 h-16 border-t-2 border-[#00dbe9]/50 bg-[#00dbe9]/10 animate-pulse pointer-events-none z-[100002] shadow-[0_-15px_45px_rgba(0,219,233,0.3)]" />
+            )}
+
+            {/* Main Premium Card Dialogue */}
+            <motion.div
+              initial={{ scale: 0.9, y: 30, opacity: 0 }}
+              animate={{ scale: 1, y: 0, opacity: 1 }}
+              exit={{ scale: 0.9, y: 30, opacity: 0 }}
+              transition={{ type: "spring", stiffness: 300, damping: 25 }}
+              className="relative w-[92%] max-w-sm bg-[#0c0c0e]/95 border border-[#00dbe9]/25 rounded-3xl p-6 sm:p-8 flex flex-col space-y-6 shadow-2xl shadow-[#00dbe9]/15 text-center z-[100005] backdrop-blur-xl"
+            >
+              <div className="flex justify-between items-center pb-2 border-b border-white/5">
+                <span className="bg-[#00dbe9]/10 text-[#00dbe9] border border-[#00dbe9]/20 font-mono text-[9px] uppercase tracking-widest px-2.5 py-1 rounded-full font-bold">
+                  GUÍA DE BIENVENIDA
+                </span>
+                <span className="font-mono text-[10px] text-gray-400">
+                  Paso {tourStep} de 4
+                </span>
+              </div>
+
+              {/* Steps rendering */}
+              <div className="min-h-[160px] flex flex-col justify-center">
+                <AnimatePresence mode="wait">
+                  {tourStep === 1 && (
+                    <motion.div
+                      key="step-1"
+                      initial={{ opacity: 0, x: 20 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      exit={{ opacity: 0, x: -20 }}
+                      className="space-y-3.5 text-left"
+                    >
+                      <div className="w-12 h-12 bg-[#00dbe9]/10 rounded-full flex items-center justify-center text-[#00dbe9]">
+                        <Sparkles className="w-6 h-6" />
+                      </div>
+                      <h4 className="font-display font-bold text-base text-white leading-tight">
+                        ¡Bienvenido a TecnoWorld Arequipa!
+                      </h4>
+                      <p className="text-gray-300 text-xs leading-relaxed font-light">
+                        Diseñamos este catálogo móvil interactivo para ayudarte a descubrir los mejores sistemas de seguridad inteligentes. 
+                        <br /><br />
+                        Sigue esta breve guía rápida para conocer las potentes herramientas gratuitas de nuestra app.
+                      </p>
+                    </motion.div>
+                  )}
+
+                  {tourStep === 2 && (
+                    <motion.div
+                      key="step-2"
+                      initial={{ opacity: 0, x: 20 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      exit={{ opacity: 0, x: -20 }}
+                      className="space-y-3.5 text-left"
+                    >
+                      <div className="w-12 h-12 bg-blue-600/10 rounded-full flex items-center justify-center text-[#00dbe9] relative">
+                        <div className="absolute inset-0 rounded-full bg-[#00dbe9]/20 animate-ping" />
+                        <Sparkles className="w-6 h-6" />
+                      </div>
+                      <h4 className="font-display font-bold text-base text-white leading-tight">
+                        1. Asesoría Virtual Inteligente 🤖
+                      </h4>
+                      <p className="text-gray-300 text-xs leading-relaxed font-light">
+                        Prueba la burbuja azul flotante con el icono de destellos (<Sparkles className="w-3.5 h-3.5 inline text-[#00dbe9]" />) en la esquina inferior derecha.
+                        <br /><br />
+                        <strong>Tócala en cualquier pantalla</strong> para iniciar un cuestionario rápido de 4 preguntas. La IA analizará tus respuestas y te sugerirá las 3 cámaras recomendadas de inmediato.
+                      </p>
+                    </motion.div>
+                  )}
+
+                  {tourStep === 3 && (
+                    <motion.div
+                      key="step-3"
+                      initial={{ opacity: 0, x: 20 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      exit={{ opacity: 0, x: -20 }}
+                      className="space-y-3.5 text-left"
+                    >
+                      <div className="w-12 h-12 bg-purple-600/10 rounded-full flex items-center justify-center text-[#00dbe9]">
+                        <Sliders className="w-6 h-6" />
+                      </div>
+                      <h4 className="font-display font-bold text-base text-white leading-tight">
+                        2. Menú de Navegación Móvil 📱
+                      </h4>
+                      <div className="text-gray-300 text-xs leading-relaxed font-light space-y-2">
+                        <p>
+                          Usa los tres botones del menú inferior para cambiar rápidamente de sección:
+                        </p>
+                        <div className="pl-3 border-l-2 border-[#00dbe9]/40 space-y-1 font-mono text-[10px] text-gray-400">
+                          <div>• <strong className="text-white">Catálogo</strong>: Explora todos los modelos en detalle.</div>
+                          <div>• <strong className="text-white">Asesor IA</strong>: El cuestionario inteligente interactivo.</div>
+                          <div>• <strong className="text-white">Comparar</strong>: Tu selector de productos cara a cara.</div>
+                        </div>
+                      </div>
+                    </motion.div>
+                  )}
+
+                  {tourStep === 4 && (
+                    <motion.div
+                      key="step-4"
+                      initial={{ opacity: 0, x: 20 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      exit={{ opacity: 0, x: -20 }}
+                      className="space-y-3.5 text-left"
+                    >
+                      <div className="w-12 h-12 bg-green-600/10 rounded-full flex items-center justify-center text-green-400">
+                        <Layers className="w-6 h-6" />
+                      </div>
+                      <h4 className="font-display font-bold text-base text-white leading-tight">
+                        3. Sección de Comparación ⚖️
+                      </h4>
+                      <p className="text-gray-300 text-xs leading-relaxed font-light">
+                        ¿Quieres ver especificaciones frente a frente? Selecciona el casillero <strong>"Comparar"</strong> en las fichas de los productos que te agraden. 
+                        <br /><br />
+                        Luego, toca <strong className="text-[#00dbe9]">"Comparar"</strong> en el menú inferior para evaluar calidades de video, alarmas disuasivas, micrófonos y almacenamiento de forma unificada.
+                      </p>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </div>
+
+              {/* Progress dots inside dialogue card */}
+              <div className="flex gap-1.5 justify-center py-1">
+                {[1, 2, 3, 4].map((step) => (
+                  <button
+                    key={step}
+                    onClick={() => setTourStep(step)}
+                    className={`h-1.5 rounded-full transition-all duration-300 cursor-pointer ${
+                      tourStep === step ? 'w-8 bg-[#00dbe9]' : 'w-2 bg-zinc-800'
+                    }`}
+                    aria-label={`Ir al paso ${step}`}
+                  />
+                ))}
+              </div>
+
+              {/* Footer controllers */}
+              <div className="flex items-center justify-between pt-4 border-t border-white/5 gap-3 shrink-0">
+                <button
+                  onClick={handleFinishTour}
+                  className="font-mono text-[9px] uppercase tracking-wider text-gray-500 hover:text-white py-2 cursor-pointer transition select-none"
+                >
+                  Omitir guía
+                </button>
+
+                <div className="flex gap-2">
+                  {tourStep > 1 && (
+                    <button
+                      onClick={() => setTourStep(tourStep - 1)}
+                      className="border border-white/10 hover:border-white/30 text-gray-300 font-mono text-[9px] uppercase px-3 py-1.5 rounded-full cursor-pointer transition select-none"
+                    >
+                      Atrás
+                    </button>
+                  )}
+                  {tourStep < 4 ? (
+                    <button
+                      onClick={() => setTourStep(tourStep + 1)}
+                      className="bg-gradient-to-r from-blue-600 to-[#00dbe9] text-white font-mono font-bold text-[9px] uppercase px-5 py-1.5 rounded-full cursor-pointer transition select-none"
+                    >
+                      Siguiente →
+                    </button>
+                  ) : (
+                    <button
+                      onClick={handleFinishTour}
+                      className="bg-[#00dbe9] text-black font-mono font-bold text-[9px] uppercase px-5 py-1.5 rounded-full cursor-pointer transition select-none hover:bg-white hover:text-black font-extrabold shadow-lg shadow-[#00dbe9]/10"
+                    >
+                      ¡Entendido! ✓
+                    </button>
+                  )}
+                </div>
+              </div>
+            </motion.div>
+          </div>
         )}
       </AnimatePresence>
     </div>

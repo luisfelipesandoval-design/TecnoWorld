@@ -446,5 +446,77 @@ export const EZVIZ_PRODUCTS: CameraProduct[] = [
       canalCount: 8
     },
     highlights: ["Graba hasta 8 Cámaras Simultáneas", "Puerto de Almacenamiento hasta 8 Terabytes", "Soporta Cámaras de Protocolo ONVIF", "Gestión Remota Completa de Red"]
+  },
+  {
+    id: 25,
+    name: "SOPORTE PARA CÁMARA BRAZO CURVO 55CM BLANCO CON CAJA",
+    quality: "Acero 55cm",
+    category: "soportes",
+    characteristics: "Soporte metálico curvo de 55 cm de largo en color blanco con caja de conexiones integrada para proteger el cableado y conectores de la intemperie.",
+    image: "https://cdn.discordapp.com/attachments/697682447961292801/1515338930260676808/56LXmwAAAAGSURBVAMAFxHshdfZ2wAAAAASUVORK5CYII.png?ex=6a2ea4da&is=6a2d535a&hm=2f467b8735218065ee51ae44d06dfe5d934696d7df6504ebd497b44d23bab1d5&",
+    specs: {
+      giratoria: false,
+      audioBidireccional: false,
+      visionNocturnaColor: false,
+      deteccionMovimiento: false,
+      alarma: false,
+      bateria: false,
+      alexaComp: false
+    },
+    highlights: ["Brazo Curvo de 55 cm", "Caja Estanca de Conexión", "Pintura Electrostática Blanca", "Diseño Antióxido Intemperie"]
+  },
+  {
+    id: 26,
+    name: "Soporte para cámara de seguridad 1 metro de distancia",
+    quality: "Tubo 1 Metro",
+    category: "soportes",
+    characteristics: "Soporte recto de acero reforzado con longitud de 1 metro para alejar la cámara de la pared, ideal para tener una perspectiva superior sin obstáculos.",
+    image: "https://cdn.discordapp.com/attachments/697682447961292801/1515339084950667404/akIru1wxxwAAAAASUVORK5CYII.png?ex=6a2ea4ff&is=6a2d537f&hm=2d3acd88f429e1c5776bbaeab30c4f4cecd852838c841620a00e98af5bf1e722&",
+    specs: {
+      giratoria: false,
+      audioBidireccional: false,
+      visionNocturnaColor: false,
+      deteccionMovimiento: false,
+      alarma: false,
+      bateria: false,
+      alexaComp: false
+    },
+    highlights: ["Longitud de 1.00 m", "Acero Tubular de Alta Resistencia", "Anclaje de 4 Puntos de Seguridad", "Compatible con Cámaras Domo y Bala"]
+  },
+  {
+    id: 27,
+    name: "Brazo metálico Curvo de 1.20 m de Tubo Redondeado de 1 1/2",
+    quality: "Tubo 1.20m",
+    category: "soportes",
+    characteristics: "Brazo metálico curvo extra largo de 1.20 metros, fabricado con tubo redondeado ultra resistente de 1 1/2 pulgadas de diámetro. Especial para alto peso de PTZ o domos.",
+    image: "https://hikvisionlima.pe/wp-content/uploads/2025/04/file_0000000027d861fd979276aa1837a217.png",
+    specs: {
+      giratoria: false,
+      audioBidireccional: false,
+      visionNocturnaColor: false,
+      deteccionMovimiento: false,
+      alarma: false,
+      bateria: false,
+      alexaComp: false
+    },
+    highlights: ["Diseño Curvo de 1.20 Metros", "Tubo Reforzado de 1 1/2 Pulgadas", "Ideal para Cámaras PTZ Pesadas", "Alta Resistencia ante Vientos Fuertes"]
+  },
+  {
+    id: 28,
+    name: "Soporte para cámara de seguridad 1 metro de distancia (Acero Reforzado)",
+    quality: "Reforzado 1m",
+    category: "soportes",
+    characteristics: "Soporte de acero industrial reforzado de 1 metro de distancia. Ofrece estabilidad absoluta frente a ráfagas de viento y climas de intemperie extremos.",
+    image: "https://cdn.discordapp.com/attachments/697682447961292801/1515339528368423063/8pb3uEAAAABklEQVQDABvNcyHgdoSIAAAAAElFTkSuQmCC.png?ex=6a2ea569&is=6a2d53e9&hm=ccdec94960ed11f8b6d9b42dc3c36fb6db7fd74f1a33c46242d08177717476c3&",
+    specs: {
+      giratoria: false,
+      audioBidireccional: false,
+      visionNocturnaColor: false,
+      deteccionMovimiento: false,
+      alarma: false,
+      bateria: false,
+      alexaComp: false
+    },
+    highlights: ["Extensión Completa de 1 Metro", "Soporte Tipo Brazo Industrial", "Base de Montaje de Acero Grueso", "Doble Capa de Pintura Anticorrosión"]
   }
 ];
